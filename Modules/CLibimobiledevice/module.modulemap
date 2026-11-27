@@ -1,0 +1,11 @@
+// C API of libimobiledevice and libplist, built by Scripts/build-deps.sh.
+module CLibimobiledevice [system] {
+    header "shim.h"
+    link "imobiledevice-1.0"
+    link "usbmuxd-2.0"
+    link "imobiledevice-glue-1.0"
+    link "plist-2.0"
+    link "ssl"
+    link "crypto"
+    export *
+}
