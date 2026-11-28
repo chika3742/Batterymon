@@ -12,11 +12,13 @@
   },
   "files": [
     { "kind": "folder", "path": "Batterymon", "target-membership": [ "Batterymon" ] },
+    { "kind": "folder", "path": "BatterymonTests", "target-membership": [ "BatterymonTests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Batterymon.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/BatterymonTests.xctest", "id": "C775929E30BA91720096B704", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
@@ -107,6 +109,42 @@
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",
       },
+    }, {
+      "name": "BatterymonTests",
+      "id": "C775929D30BA91720096B704",
+      "product": "Products/BatterymonTests.xctest",
+      "product-type": "bundle.unit-test",
+      "test-host-target": "Batterymon",
+      "dependencies": [
+        "Batterymon",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "BUNDLE_LOADER": "$(TEST_HOST)",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "B66Z929S96",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "HEADER_SEARCH_PATHS": "$(CONFIGURATION_TEMP_DIR)/Batterymon.build/deps/usr/local/include",
+        "MACOSX_DEPLOYMENT_TARGET": "27.2",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "net.chikach.batterymonTests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "auto",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
+        "SUPPORTED_PLATFORMS": "macosx",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "NO",
+        "SWIFT_INCLUDE_PATHS": "$(SRCROOT)/Modules",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Batterymon.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Batterymon",
+      },
     },
   ],
   "build-settings": {
@@ -181,5 +219,5 @@
     "XROS_DEPLOYMENT_TARGET": "27.2",
   },
   "last-upgrade": "27.0",
-  "last-swift-update": "27.0",
+  "last-swift-update": "27.2",
 }

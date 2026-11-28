@@ -3,10 +3,30 @@
 # Run by the "Build C Libraries" script phase. Xcode skips the phase while its inputs and outputs are unchanged.
 set -eu
 
-: "${SRCROOT:?}" "${TARGET_TEMP_DIR:?}" "${SDKROOT:?}" "${MACOSX_DEPLOYMENT_TARGET:?}"
+: "${SRCROOT:?}" "${TARGET_TEMP_DIR:?}" "${SDKROOT:?}" "${MACOSX_DEPLOYMENT_TARGET:?}" "${SCRIPT_OUTPUT_FILE_COUNT:?}"
 [ "${ARCHS:-arm64}" = arm64 ] || { echo "error: only arm64 is supported (ARCHS=$ARCHS)" >&2; exit 1; }
 
 DEPS="$TARGET_TEMP_DIR/deps"
+
+# Xcode also reruns this phase when only its environment changed (seen on test builds), and a full
+# build takes minutes. Skip it when the last build used the same inputs and every output is there.
+STAMP="$DEPS/inputs.sha256"
+key=$({ cat "$SRCROOT/Scripts/deps.tsv" "$SRCROOT/Scripts/build-deps.sh"; echo "$SDKROOT $MACOSX_DEPLOYMENT_TARGET"; } |
+  shasum -a 256 | cut -d ' ' -f 1)
+up_to_date() {
+  [ "$(cat "$STAMP" 2>/dev/null)" = "$key" ] || return 1
+  i=0
+  while [ "$i" -lt "$SCRIPT_OUTPUT_FILE_COUNT" ]; do
+    eval "out=\$SCRIPT_OUTPUT_FILE_$i"
+    [ -f "$out" ] || return 1
+    i=$((i + 1))
+  done
+}
+if up_to_date; then
+  echo "C libraries are already built from these inputs; skipping."
+  exit 0
+fi
+
 DOWNLOADS="$DEPS/downloads"
 WORK="$DEPS/build"
 # Configured for /usr/local and installed with DESTDIR, so no build-machine path ends up in the libraries.
@@ -20,7 +40,7 @@ export CFLAGS="-arch arm64 -isysroot $SDKROOT -mmacosx-version-min=$MACOSX_DEPLO
 export CXXFLAGS="$CFLAGS" CPPFLAGS="" LDFLAGS="" LIBS=""
 unset CPP CXXCPP LD
 
-rm -rf "$WORK" "$DEPS/usr"
+rm -rf "$WORK" "$DEPS/usr" "$STAMP"
 mkdir -p "$DOWNLOADS" "$WORK"
 
 tab=$(printf '\t')
@@ -86,3 +106,4 @@ make -C include install DESTDIR="$DEPS"
 
 cd "$DEPS"
 rm -rf "$WORK"
+echo "$key" > "$STAMP"
