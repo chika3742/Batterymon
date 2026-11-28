@@ -16,6 +16,15 @@ nonisolated struct FetchError: Error, Equatable {
         FetchError(reason: .failed, code: "IOKit " + String(format: "0x%08x", UInt32(bitPattern: result)))
     }
 
+    /// The warning icon's help text.
+    var message: String {
+        switch reason {
+        case .untrusted: String(localized: "この Mac を信頼していません（\(code)）")
+        case .noResponse: String(localized: "応答がありません（\(code)）")
+        case .failed: String(localized: "取得できませんでした（\(code)）")
+        }
+    }
+
     /// A missing or mistyped key gives its path; data that is no dictionary at all gives "plist".
     static func decoding(_ error: any Error) -> FetchError {
         FetchError(reason: .failed, code: (error as? DecodingError)?.keyPath ?? "plist")

@@ -33,8 +33,10 @@ struct DeviceManagerTests {
         manager.handle(mac, .failure(failure))
         #expect(manager.statuses[mac]?.reading?.cycleCount == 455)
         #expect(manager.statuses[mac]?.warning == failure)
+        #expect(manager.currentMacReading == nil)  // the menu bar and the popover show dashes
         manager.handle(mac, .success(.dummy(at: .now, cycleCount: 456)))
         #expect(manager.statuses[mac]?.reading?.cycleCount == 456)
         #expect(manager.statuses[mac]?.warning == nil)
+        #expect(manager.currentMacReading?.cycleCount == 456)
     }
 }

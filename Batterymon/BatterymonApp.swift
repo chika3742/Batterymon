@@ -17,18 +17,24 @@ import SwiftUI
     }
 
     var body: some Scene {
-        MenuBarExtra {
+        // Given to each view: with .environment on the scene, the app stopped for want of a DeviceManager.
+        // Left out of the menu bar while Xcode hosts tests or previews, where it would only show – W.
+        MenuBarExtra(isInserted: .constant(!Self.isHostingTestsOrPreviews)) {
             PopoverView()
+                .environment(devices)
         } label: {
-            // Placeholder until step 6 shows the Mac's system power.
-            Text(verbatim: "– W")
+            MenuBarLabel()
+                .environment(devices)
         }
         .menuBarExtraStyle(.window)
         .modelContainer(container)
 
         Window("Batterymon", id: MainWindowView.id) {
             MainWindowView()
+                .environment(devices)
         }
+        // shortcut: a size to try until the charts are in (step 8), when it is decided.
+        .defaultSize(width: 900, height: 700)
         // The app starts without a window or Dock icon.
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

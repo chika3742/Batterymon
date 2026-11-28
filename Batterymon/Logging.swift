@@ -5,4 +5,5 @@ import os
 extension Logger {
     nonisolated static let macCollector = Logger(subsystem: "net.chikach.batterymon", category: "Mac collector")
     nonisolated static let store = Logger(subsystem: "net.chikach.batterymon", category: "Store")
+    nonisolated static let settings = Logger(subsystem: "net.chikach.batterymon", category: "Settings")
 }

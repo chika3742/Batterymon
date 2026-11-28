@@ -17,6 +17,12 @@ struct FetchErrorTests {
         #expect(FetchError.decoding(notADictionary).code == "plist")
     }
 
+    @Test func messageIsTheReasonFollowedByTheCode() {
+        #expect(FetchError(reason: .untrusted, code: "lockdown -21").message == "この Mac を信頼していません（lockdown -21）")
+        #expect(FetchError(reason: .noResponse, code: "lockdown -7").message == "応答がありません（lockdown -7）")
+        #expect(FetchError(reason: .failed, code: "CycleCount").message == "取得できませんでした（CycleCount）")
+    }
+
     @Test func versionOmitsATrailingZero() {
         #expect(MacCollector.versionString(OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 0)) == "27.2")
         #expect(MacCollector.versionString(OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 1)) == "27.2.1")
