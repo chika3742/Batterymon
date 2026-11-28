@@ -16,6 +16,29 @@ nonisolated struct FetchError: Error, Equatable {
         FetchError(reason: .failed, code: "IOKit " + String(format: "0x%08x", UInt32(bitPattern: result)))
     }
 
+    /// No pair record: the device does not trust this Mac, and it is not fetched.
+    static func usbmuxd(_ result: Int32) -> FetchError {
+        FetchError(reason: .untrusted, code: "usbmuxd \(result)")
+    }
+
+    static func idevice(_ result: Int32) -> FetchError {
+        FetchError(reason: .failed, code: "idevice \(result)")
+    }
+
+    /// The host ID and pair record errors mean the device does not trust this Mac; -7 means it did not answer.
+    static func lockdown(_ result: Int32) -> FetchError {
+        let reason: Reason = switch result {
+        case -20, -21, -29, -31: .untrusted  // MISSING_HOST_ID, INVALID_HOST_ID, MISSING_PAIR_RECORD, INVALID_PAIR_RECORD
+        case -7: .noResponse                 // RECEIVE_TIMEOUT
+        default: .failed
+        }
+        return FetchError(reason: reason, code: "lockdown \(result)")
+    }
+
+    static func diagnosticsRelay(_ result: Int32) -> FetchError {
+        FetchError(reason: .failed, code: "diagnostics_relay \(result)")
+    }
+
     /// The warning icon's help text.
     var message: String {
         switch reason {

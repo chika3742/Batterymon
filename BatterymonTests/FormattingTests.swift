@@ -14,4 +14,12 @@ struct FormattingTests {
         #expect((Decimal(-40) / 1000).signedOneDecimal == "0.0")
         #expect(Decimal.zero.signedOneDecimal == "0.0")
     }
+
+    @Test func ageIsUnderAMinuteMinutesOrOverAnHour() {
+        let fetched = Date(timeIntervalSince1970: 0)
+        #expect(ageText(since: fetched, now: fetched.addingTimeInterval(59)) == "1分未満")
+        #expect(ageText(since: fetched, now: fetched.addingTimeInterval(60)) == "1分前")
+        #expect(ageText(since: fetched, now: fetched.addingTimeInterval(3599)) == "59分前")
+        #expect(ageText(since: fetched, now: fetched.addingTimeInterval(3600)) == "1時間以上")
+    }
 }

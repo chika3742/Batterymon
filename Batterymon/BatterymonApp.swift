@@ -42,6 +42,7 @@ import SwiftUI
 
         Settings {
             SettingsView()
+                .environment(devices)
         }
         .modelContainer(container)
     }

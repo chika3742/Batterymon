@@ -14,6 +14,8 @@ final class RefreshScheduler<C: Clock<Duration>> {
     }
 
     var onResult: (DeviceID, Result<BatteryReading, FetchError>) -> Void = { _, _ in }
+    /// At each periodic fetch, reload included.
+    var onPeriodicFetch: () -> Void = {}
 
     /// When the timer fires next: the start of the previous periodic fetch plus the current interval.
     private(set) var nextPeriodicFetch: C.Instant?
@@ -94,6 +96,7 @@ final class RefreshScheduler<C: Clock<Duration>> {
 
     private func periodicFetch() {
         periodicStart = clock.now
+        onPeriodicFetch()
         // The Mac's timer has no skip rule; every fetch of the external group has one.
         fetch(online, skippingRecent: isExternal)
         restartTimer()

@@ -1,26 +1,26 @@
 import SwiftUI
 
 /// One device in the popover: battery level and max capacity as bars with their numbers, then cycle count and
-/// temperature. Every value is a dash without a reading.
+/// temperature. A value that is not known is a dash.
 struct DeviceCard: View {
-    let reading: BatteryReading?
+    let values: DeviceValues?
     @AppStorage(.maxCapacityDefinition) private var definition: MaxCapacityDefinition
 
     var body: some View {
-        let health = reading?.health(definition)
+        let health = values?.health(definition)
         VStack(alignment: .leading, spacing: 8) {
-            meter("残量", value: reading.map { Double($0.level) }, color: reading?.levelColor) {
-                reading.map { Text("\($0.level)%") }
+            meter("残量", value: values?.level.map(Double.init), color: values?.levelColor) {
+                values?.level.map { Text("\($0)%") }
             }
-            meter("最大容量", value: health, color: reading?.healthColor(definition)) {
+            meter("最大容量", value: health, color: values?.healthColor(definition)) {
                 health.map { Text("\(Decimal($0).oneDecimal)%") }
             }
             HStack {
                 title("サイクル")
-                valueText(reading.map { Text("\($0.cycleCount)回") })
+                valueText(values.map { Text("\($0.cycleCount)回") })
                 Spacer()
                 title("温度")
-                valueText(reading.map { Text("\((Decimal($0.temperature) / 100).oneDecimal) °C") })
+                valueText(values?.temperature.map { Text("\((Decimal($0) / 100).oneDecimal) °C") })
             }
         }
     }

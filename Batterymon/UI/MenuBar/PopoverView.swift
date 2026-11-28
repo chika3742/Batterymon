@@ -11,24 +11,39 @@ struct PopoverView: View {
     @State private var bottomRowHeight = 0.0
 
     var body: some View {
+        // Ten seconds is close enough for the ages and for enabling the reload button a minute after a fetch.
+        TimelineView(.periodic(from: .now, by: 10)) { context in
+            content(now: context.date)
+        }
+    }
+
+    private func content(now: Date) -> some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Batterymon")
                     .font(.headline)
                 Spacer()
-                // shortcut: no iPhone or iPad is online before the iOS collector exists; step 7 adds the condition.
-                Button("再読み込み", systemImage: "arrow.clockwise") {}
+                Button("再読み込み", systemImage: "arrow.clockwise") { RefreshController.shared.reload() }
                     .labelStyle(.iconOnly)
-                    .disabled(true)
+                    .disabled(!devices.canReload(at: now))
             }
             .padding([.horizontal, .top], 12)
             .padding(.bottom, 8)
             .onGeometryChange(for: Double.self) { $0.size.height } action: { topRowHeight = $0 }
 
             ScrollView {
-                VStack(spacing: 8) {
+                VStack(spacing: 12) {
                     // The Mac's card has no name line: it is always the first.
-                    DeviceCard(reading: devices.currentMacReading)
+                    DeviceCard(values: devices.currentMacReading.map(DeviceValues.init))
+                    // A line between the Mac and the iPhones and iPads; space alone between those.
+                    if !devices.externalDevices.isEmpty { Divider() }
+                    ForEach(devices.externalDevices) { device in
+                        VStack(alignment: .leading, spacing: 8) {
+                            CardHeader(device: device, now: now)
+                            DeviceCard(values: devices.values(device.udid))
+                        }
+                        .padding(.bottom, 8)
+                    }
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)
@@ -64,9 +79,38 @@ struct PopoverView: View {
     }
 }
 
+/// An iPhone or iPad card's first line: its name with the warning or offline icon, and the age of its values.
+private struct CardHeader: View {
+    @Environment(DeviceManager.self) private var devices
+    let device: Device
+    let now: Date
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(verbatim: device.name ?? "")
+                .font(.headline)
+                .lineLimit(1)
+            DeviceStateIcon(udid: device.udid)
+            Spacer()
+            if let values = devices.values(device.udid) {
+                HStack(spacing: 3) {
+                    Image(systemName: "clock.arrow.circlepath")
+                    Text(ageText(since: values.timestamp, now: now))
+                        .monospacedDigit()
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 #if DEBUG
 #Preview("Mac") {
     PopoverView().environment(DeviceManager.preview(.success(.preview)))
+}
+
+#Preview("iPhone and iPad") {
+    PopoverView().environment(DeviceManager.preview(.success(.preview), withExternalDevices: true))
 }
 
 #Preview("Mac failing") {

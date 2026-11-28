@@ -33,10 +33,10 @@ struct CapacityBar: View {
     }
 }
 
-extension BatteryReading {
+extension DeviceValues {
     /// Green, or red at 20% or less.
     var levelColor: Color {
-        level <= 20 ? .red : .green
+        (level ?? 100) <= 20 ? .red : .green
     }
 
     /// Blue, or orange at 80% or less as shown, to one decimal place, so that 80.0% is orange.

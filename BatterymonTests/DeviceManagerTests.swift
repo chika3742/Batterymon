@@ -39,4 +39,61 @@ struct DeviceManagerTests {
         #expect(manager.statuses[mac]?.warning == nil)
         #expect(manager.currentMacReading?.cycleCount == 456)
     }
+
+    @Test func aDeletedDeviceIsNotAddedAgainUntilReAdded() throws {
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        var changes: [Bool] = []
+        manager.onBlacklistChange = { _, blacklisted in changes.append(blacklisted) }
+        manager.setListed("PHONE", true)
+        manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        manager.handle("PHONE", .success(.dummy(at: .now)))
+        manager.delete("PHONE")
+        #expect(manager.rows["PHONE"] == nil)
+        #expect(manager.connectedBlacklist == ["PHONE"])
+        #expect(manager.liveNames["PHONE"] == "iPhone")
+        #expect(try ModelContext(container).fetch(FetchDescriptor<HistoryRecord>()).isEmpty)
+        // Still deleted at the next launch, and a late result is dropped.
+        let next = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        next.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        next.handle("PHONE", .success(.dummy(at: .now)))
+        #expect(next.rows["PHONE"] == nil)
+        #expect(next.statuses["PHONE"] == nil)
+        manager.removeFromBlacklist("PHONE")
+        manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        #expect(manager.rows["PHONE"] != nil)
+        #expect(manager.connectedBlacklist.isEmpty)
+        #expect(changes == [true, false])
+    }
+
+    @Test func anOfflineDeviceShowsItsLatestRecordAfterARestart() {
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        manager.setListed("PHONE", true)
+        manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        manager.handle("PHONE", .failure(FetchError(reason: .noResponse, code: "lockdown -7")))
+        manager.setListed("PHONE", false)
+        #expect(manager.statuses["PHONE"]?.warning == nil)  // going offline clears it
+        manager.handle("PHONE", .success(.dummy(at: .now, cycleCount: 334)))
+        let values = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo).values("PHONE")
+        #expect(values?.cycleCount == 334)
+        #expect(values?.level == nil)
+        #expect(values?.temperature == nil)
+    }
+
+    @Test func reloadNeedsAnOnlineDeviceLastReadAMinuteAgo() {
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        let now = Date.now
+        manager.addMac(mac)
+        manager.handle(mac, .success(.dummy(at: now.addingTimeInterval(-3600))))
+        #expect(!manager.canReload(at: now))  // the Mac does not count
+        manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        manager.addDevice("PAD", kind: .iPad, name: "iPad")
+        manager.handle("PHONE", .success(.dummy(at: now.addingTimeInterval(-90))))
+        #expect(!manager.canReload(at: now))  // offline
+        manager.setListed("PHONE", true)
+        #expect(manager.canReload(at: now))
+        manager.handle("PHONE", .success(.dummy(at: now.addingTimeInterval(-30))))
+        #expect(!manager.canReload(at: now))
+        manager.setListed("PAD", true)  // never read
+        #expect(manager.canReload(at: now))
+    }
 }

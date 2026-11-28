@@ -7,25 +7,45 @@ struct MainWindowView: View {
 
     @Environment(DeviceManager.self) private var devices
     @AppStorage(DefaultsKey.selectedDeviceUDID.rawValue) private var selection: String?
+    @State private var deleting: Device?
 
     var body: some View {
-        let macStatus = devices.macID.flatMap { devices.statuses[$0] }
         // Read each time it is shown, so that a rename in System Settings shows up.
         let macName = MacCollector().computerName() ?? "Mac"
         NavigationSplitView {
             List(selection: $selection) {
                 if let macID = devices.macID {
-                    DeviceRow(icon: "laptopcomputer", name: macName, status: macStatus)
+                    DeviceRow(icon: "laptopcomputer", name: macName, udid: macID)
                         .tag(macID)
+                }
+                ForEach(devices.externalDevices) { device in
+                    DeviceRow(icon: device.kind == .iPad ? "ipad" : "iphone", name: device.name ?? "", udid: device.udid)
+                        .tag(device.udid)
+                        .contextMenu {
+                            Button("削除…") { deleting = device }
+                        }
                 }
             }
         } detail: {
-            DeviceDetailView(osName: "macOS", reading: macStatus?.reading)
-                .navigationTitle(macName)
+            if let selection, let device = devices.rows[selection], device.kind != .mac {
+                DeviceDetailView(osName: device.kind == .iPad ? "iPadOS" : "iOS", values: devices.values(selection))
+                    .navigationTitle(device.name ?? "")
+            } else {
+                DeviceDetailView(osName: "macOS", values: devices.macID.flatMap(devices.values))
+                    .navigationTitle(macName)
+            }
         }
-        .onAppear {
-            if selection != devices.macID { selection = devices.macID }
+        .alert(
+            "「\(deleting?.name ?? "")」を削除しますか？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { device in
+            Button("削除", role: .destructive) { devices.delete(device.udid) }
+            Button("キャンセル", role: .cancel) {}
+        } message: { _ in
+            Text("このデバイスの履歴も削除されます。設定から再追加するまで、表示も取得もしません。")
         }
+        .onAppear(perform: selectTheMacIfGone)
+        .onChange(of: devices.rows.count, selectTheMacIfGone)
         // LSUIElement starts the app without a Dock icon; it is shown only while this window exists.
         .onAppear {
             NSApp.setActivationPolicy(.regular)
@@ -36,25 +56,26 @@ struct MainWindowView: View {
             RefreshController.shared.mainWindowChanged(visible: false)
         }
     }
+
+    private func selectTheMacIfGone() {
+        if selection.map({ devices.rows[$0] == nil }) ?? true { selection = devices.macID }
+    }
 }
 
-/// A sidebar row: the device type, its name with the warning after a failed fetch, and its battery level.
+/// A sidebar row: the device type, its name with the warning or offline icon, and its battery level.
 private struct DeviceRow: View {
+    @Environment(DeviceManager.self) private var devices
     let icon: String
     let name: String
-    let status: DeviceManager.Status?
+    let udid: DeviceID
 
     var body: some View {
         HStack {
             Image(systemName: icon)
             Text(verbatim: name)
-            if let warning = status?.warning {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.yellow)
-                    .help(warning.message)
-            }
+            DeviceStateIcon(udid: udid)
             Spacer()
-            (status?.reading.map { Text("\($0.level)%") } ?? Text(verbatim: "–"))
+            (devices.values(udid)?.level.map { Text("\($0)%") } ?? Text(verbatim: "–"))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
@@ -64,7 +85,7 @@ private struct DeviceRow: View {
 #if DEBUG
 #Preview {
     MainWindowView()
-        .environment(DeviceManager.preview(.success(.preview)))
+        .environment(DeviceManager.preview(.success(.preview), withExternalDevices: true))
         .frame(width: 900, height: 700)
 }
 #endif

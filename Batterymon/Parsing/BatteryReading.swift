@@ -37,15 +37,9 @@ extension BatteryReading {
         self.osBuild = osBuild
     }
 
-    /// The current full charge capacity in mAh, by the chosen definition.
-    nonisolated func maxCapacity(_ definition: MaxCapacityDefinition) -> Int {
-        definition == .nominal ? nominalMaxCapacity : rawMaxCapacity
-    }
-
     /// Max capacity over design capacity, in percent and unrounded; nil when the design capacity is not positive.
     nonisolated func health(_ definition: MaxCapacityDefinition) -> Double? {
-        guard designCapacity > 0 else { return nil }
-        return Double(maxCapacity(definition)) / Double(designCapacity) * 100
+        DeviceValues(self).health(definition)
     }
 }
 
