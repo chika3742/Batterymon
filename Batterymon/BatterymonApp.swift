@@ -11,6 +11,7 @@ import SwiftUI
     init() {
         UserDefaults.standard.registerInitialValues()
         UserDefaults.standard.saveDayTimeZoneIfNeeded()
+        if !Self.isHostingTestsOrPreviews { RefreshController.shared.start() }
     }
 
     var body: some Scene {

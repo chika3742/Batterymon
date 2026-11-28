@@ -33,6 +33,23 @@ nonisolated struct MacCollector {
         SCDynamicStoreCopyComputerName(nil, nil) as String?
     }
 
+    /// The Mac's DeviceID.
+    static func hardwareUUID() -> DeviceID? {
+        let platform = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
+        guard platform != IO_OBJECT_NULL else {
+            Logger.macCollector.error("IOServiceGetMatchingService failed: IOPlatformExpertDevice")
+            return nil
+        }
+        defer { IOObjectRelease(platform) }
+        guard let uuid = IORegistryEntryCreateCFProperty(platform, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? String
+        else {
+            Logger.macCollector.error("IORegistryEntryCreateCFProperty failed: IOPlatformUUID")
+            return nil
+        }
+        return uuid
+    }
+
     /// "27.2" or "27.2.1", without a trailing .0, as iPhone and iPad report their version.
     static func versionString(_ version: OperatingSystemVersion) -> String {
         let majorMinor = "\(version.majorVersion).\(version.minorVersion)"
@@ -81,5 +98,12 @@ nonisolated struct MacCollector {
             throw failure(FetchError(reason: .failed, code: "kern.osversion"), in: "sysctlbyname")
         }
         return buffer.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
+    }
+}
+
+extension MacCollector: BatterySource {
+    /// The Mac has one battery, so the ID goes unused.
+    @concurrent func fetch(_ id: DeviceID) async throws(FetchError) -> BatteryReading {
+        try read()
     }
 }

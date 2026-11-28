@@ -8,7 +8,13 @@ struct MainWindowView: View {
         Text(verbatim: "Main window")
             .padding()
             // LSUIElement starts the app without a Dock icon; it is shown only while this window exists.
-            .onAppear { NSApp.setActivationPolicy(.regular) }
-            .onDisappear { NSApp.setActivationPolicy(.accessory) }
+            .onAppear {
+                NSApp.setActivationPolicy(.regular)
+                RefreshController.shared.mainWindowChanged(visible: true)
+            }
+            .onDisappear {
+                NSApp.setActivationPolicy(.accessory)
+                RefreshController.shared.mainWindowChanged(visible: false)
+            }
     }
 }
