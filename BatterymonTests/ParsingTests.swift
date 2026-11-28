@@ -74,7 +74,7 @@ struct ParsingTests {
         BrokenKey(inPack: false, path: "Serial", value: 1),
         BrokenKey(inPack: false, path: "CycleCount", value: "455"),
         BrokenKey(inPack: true, path: "BatteryData.Temperature", value: "hot"),
-        // An unsigned 64-bit value, as IORegistry might hold a negative power.
+        // Too large for Int. The Mac hands negative values over signed (checked in step 3), so this guards other sources.
         BrokenKey(inPack: false, path: "PowerTelemetryData.BatteryPower", value: UInt64.max - 207),
     ])
     func brokenKeyIsNamed(_ broken: BrokenKey) throws {
