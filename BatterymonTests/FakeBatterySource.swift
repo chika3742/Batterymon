@@ -41,9 +41,16 @@ nonisolated final class FakeBatterySource: BatterySource {
             if !held { continuation.resume() }
         }
         if state.withLock({ $0.failing.contains(id) }) { throw FetchError(reason: .failed, code: "fake") }
-        return BatteryReading(
-            timestamp: .distantPast, level: 80, designCapacity: 5100, nominalMaxCapacity: 4534, rawMaxCapacity: 4367,
-            cycleCount: 455, temperature: 3012, systemPower: 208, batteryPower: -208, batterySerial: "DUMMY-SERIAL",
-            osVersion: "27.2", osBuild: "26B131")
+        return .dummy()
+    }
+}
+
+extension BatteryReading {
+    /// A reading with made-up values and a dummy serial.
+    nonisolated static func dummy(at timestamp: Date = .distantPast, temperature: Int = 3012, cycleCount: Int = 455) -> Self {
+        BatteryReading(
+            timestamp: timestamp, level: 80, designCapacity: 5100, nominalMaxCapacity: 4534, rawMaxCapacity: 4367,
+            cycleCount: cycleCount, temperature: temperature, systemPower: 208, batteryPower: -208,
+            batterySerial: "DUMMY-SERIAL", osVersion: "27.2", osBuild: "26B131")
     }
 }

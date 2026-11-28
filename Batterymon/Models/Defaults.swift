@@ -31,6 +31,11 @@ extension UserDefaults {
         }
     }
 
+    /// The time zone saved at first launch. A missing or unknown identifier stops the app, as a broken setting does.
+    var dayTimeZone: TimeZone {
+        TimeZone(identifier: string(forKey: DefaultsKey.dayTimeZone.rawValue)!)!
+    }
+
     /// The registered value alone: a saved value may not convert (a hand-edited plist), and AppStorage then needs this one.
     fileprivate func registeredValue(_ key: DefaultsKey) -> Any? {
         volatileDomain(forName: UserDefaults.registrationDomain)[key.rawValue]

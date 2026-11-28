@@ -7,11 +7,13 @@ import SwiftUI
         || ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
 
     private let container = Store.makeContainer(inMemory: isHostingTestsOrPreviews)
+    private let devices: DeviceManager
 
     init() {
         UserDefaults.standard.registerInitialValues()
         UserDefaults.standard.saveDayTimeZoneIfNeeded()
-        if !Self.isHostingTestsOrPreviews { RefreshController.shared.start() }
+        devices = DeviceManager(context: container.mainContext, dayTimeZone: UserDefaults.standard.dayTimeZone)
+        if !Self.isHostingTestsOrPreviews { RefreshController.shared.start(devices: devices) }
     }
 
     var body: some Scene {

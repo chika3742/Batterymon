@@ -8,9 +8,11 @@ import AppKit
     private var mac: RefreshScheduler<SuspendingClock>?
     private var observations: [NotificationCenter.ObservationToken] = []
 
-    func start() {
+    func start(devices: DeviceManager) {
         guard let id = MacCollector.hardwareUUID() else { return }
+        devices.addMac(id)
         let mac = RefreshScheduler(group: .mac(id), clock: SuspendingClock(), now: { .now }, source: MacCollector())
+        mac.onResult = devices.handle
         self.mac = mac
         let center = NotificationCenter.default
         observations = [

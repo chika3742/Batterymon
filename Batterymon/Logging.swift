@@ -4,4 +4,5 @@ import os
 /// and its code; UDIDs, battery serials and device names go in as .private. Each component adds its own here.
 extension Logger {
     nonisolated static let macCollector = Logger(subsystem: "net.chikach.batterymon", category: "Mac collector")
+    nonisolated static let store = Logger(subsystem: "net.chikach.batterymon", category: "Store")
 }
