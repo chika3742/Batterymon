@@ -34,6 +34,7 @@ struct DeviceDetailView: View {
                 .fixedSize()
                 if let udid {
                     HistoryChart(udid: udid)
+                        .padding(.top)
                 }
             }
             .padding(20)
@@ -58,7 +59,7 @@ struct DeviceDetailView: View {
     /// The max capacity layer: see-through over the light track, mixed with white over the dark one, where
     /// see-through looked too dark.
     private func lighter(_ color: Color) -> Color {
-        colorScheme == .dark ? color.mix(with: .white, by: 0.15) : color.opacity(0.35)
+        color.opacity(colorScheme == .dark ? 1 : 0.35)
     }
 
     private func row(_ title1: LocalizedStringKey, _ value1: Text?, _ title2: LocalizedStringKey, _ value2: Text?) -> some View {
