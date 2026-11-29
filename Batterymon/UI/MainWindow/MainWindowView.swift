@@ -19,6 +19,9 @@ struct MainWindowView: View {
                     DeviceRow(icon: "laptopcomputer", name: macName, udid: macID)
                         .tag(macID)
                 }
+                if devices.externalDevices.count >= 1 {
+                    Divider()
+                }
                 ForEach(devices.externalDevices) { device in
                     DeviceRow(icon: device.kind == .iPad ? "ipad" : "iphone", name: device.name ?? "", udid: device.udid)
                         .tag(device.udid)
