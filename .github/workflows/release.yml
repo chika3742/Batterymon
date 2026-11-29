@@ -17,6 +17,8 @@ jobs:
     runs-on: xcode-27
     env:
       VERSION: ${{ inputs.version }}
+      # The image's default Xcode is older than the one the project needs.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Check the version number
         run: |

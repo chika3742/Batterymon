@@ -10,7 +10,7 @@ Batterymon is a menu bar app for macOS. It shows battery details of the Mac it r
 
 ## Requirements
 
-- macOS 27.2 or later on Apple silicon.
+- macOS 27.0 or later on Apple silicon.
 - For an iPhone or iPad:
   - It has trusted this Mac once over USB.
   - For Wi-Fi, "Show this iPhone when on Wi-Fi" is on in Finder, and the device is on the same network as the Mac.
