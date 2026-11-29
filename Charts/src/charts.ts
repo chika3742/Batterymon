@@ -74,9 +74,9 @@ interface Extra {
 type Dataset = ChartDataset<'line' | 'bar', unknown[]> & Extra;
 
 const seriesColors: Record<SeriesKey, string> = {
-  health: '-apple-system-green',
-  cycles: '-apple-system-blue',
-  temperature: '-apple-system-orange',
+  health: '-apple-system-blue',
+  cycles: '-apple-system-orange',
+  temperature: '-apple-system-pink',
 };
 
 // Tick labels: Chart.js picks the unit and passes it as the format; Intl formats it in the page's locale.
@@ -99,6 +99,10 @@ function resolve(color: string): string {
   return getComputedStyle(probe).color;
 }
 
+/// Points and bars on the first and last day, or at the top and bottom of an axis, would be cut in half by the
+/// chart area; they may overflow it by this much instead.
+const overflow = 6;
+
 function datasets(series: Series, axis: string): Dataset[] {
   if (series.key === 'temperature') {
     const days = series.days ?? [];
@@ -108,6 +112,7 @@ function datasets(series: Series, axis: string): Dataset[] {
         label: series.label,
         data: days.map((d) => ({ x: d.x, y: [d.min, d.max], title: d.title, text: d.text })),
         yAxisID: axis,
+        clip: overflow,
         borderWidth: 0,
         maxBarThickness: 12,
         seriesKey: series.key,
@@ -120,6 +125,7 @@ function datasets(series: Series, axis: string): Dataset[] {
         label: series.label,
         data: days.map((d) => ({ x: d.x, y: d.avg })),
         yAxisID: axis,
+        clip: overflow,
         showLine: false,
         pointRadius: 3,
         pointHoverRadius: 4,
@@ -136,6 +142,7 @@ function datasets(series: Series, axis: string): Dataset[] {
     label: series.label,
     data: points,
     yAxisID: axis,
+    clip: overflow,
     borderWidth: 2,
     pointRadius: 3,
     pointHoverRadius: 4,
