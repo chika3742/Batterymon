@@ -40,7 +40,7 @@ export CFLAGS="-arch arm64 -isysroot $SDKROOT -mmacosx-version-min=$MACOSX_DEPLO
 export CXXFLAGS="$CFLAGS" CPPFLAGS="" LDFLAGS="" LIBS=""
 unset CPP CXXCPP LD
 
-rm -rf "$WORK" "$DEPS/usr" "$STAMP"
+rm -rf "$WORK" "$DEPS/usr" "$DEPS/licenses" "$STAMP"
 mkdir -p "$DOWNLOADS" "$WORK"
 
 tab=$(printf '\t')
@@ -58,6 +58,15 @@ tab=$(printf '\t')
     tar xf "$file" -C "$WORK"
   done
 } < "$SRCROOT/Scripts/deps.tsv"
+
+# The license texts of what is linked into the app; the Copy Licenses phase puts them into it.
+# libplist and libimobiledevice carry the GPL for their tools as COPYING; the libraries are under COPYING.LESSER.
+mkdir -p "$DEPS/licenses"
+cp "$WORK"/openssl-[0-9]*/LICENSE.txt "$DEPS/licenses/OpenSSL.txt"
+cp "$WORK"/libplist-[0-9]*/COPYING.LESSER "$DEPS/licenses/libplist.txt"
+cp "$WORK"/libimobiledevice-glue-[0-9]*/COPYING "$DEPS/licenses/libimobiledevice-glue.txt"
+cp "$WORK"/libusbmuxd-[0-9]*/COPYING "$DEPS/licenses/libusbmuxd.txt"
+cp "$WORK"/libimobiledevice-[0-9]*/COPYING.LESSER "$DEPS/licenses/libimobiledevice.txt"
 
 # pkg-config is not used; each dependency is passed through configure's <name>_CFLAGS and <name>_LIBS.
 inc="-I$STAGE/include"

@@ -46,3 +46,10 @@ npm run typecheck
 npm run build
 cp dist/charts.js "$RES/charts.js"
 cp "$SRC/charts.html" "$RES/charts.html"
+
+# The license texts of the packages bundled into charts.js.
+mkdir -p "$RES/Licenses"
+cp node_modules/chart.js/LICENSE.md "$RES/Licenses/Chart.js.txt"
+cp node_modules/@kurkle/color/LICENSE "$RES/Licenses/kurkle-color.txt"
+cp node_modules/chartjs-adapter-date-fns/LICENSE.md "$RES/Licenses/chartjs-adapter-date-fns.txt"
+cp node_modules/date-fns/LICENSE.md "$RES/Licenses/date-fns.txt"

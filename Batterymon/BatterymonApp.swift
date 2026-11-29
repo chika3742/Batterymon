@@ -39,6 +39,14 @@ import SwiftUI
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
         .modelContainer(container)
+        // The app menu exists while the main window is open; its About panel lists the software in the app.
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("Batterymonについて") {
+                    NSApp.orderFrontStandardAboutPanel(options: [.credits: Credits.text])
+                }
+            }
+        }
 
         Settings {
             SettingsView()
