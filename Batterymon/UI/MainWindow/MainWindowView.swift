@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// A sidebar of devices and the selected one's detail. The selection is kept in UserDefaults; a device that is not
@@ -26,12 +27,14 @@ struct MainWindowView: View {
                         }
                 }
             }
+            // Wide enough for a name such as "iPhone (2)" with its icons and level.
+            .navigationSplitViewColumnWidth(min: 150, ideal: 220)
         } detail: {
             if let selection, let device = devices.rows[selection], device.kind != .mac {
-                DeviceDetailView(osName: device.kind == .iPad ? "iPadOS" : "iOS", values: devices.values(selection))
+                DeviceDetailView(udid: selection, osName: device.kind == .iPad ? "iPadOS" : "iOS", values: devices.values(selection))
                     .navigationTitle(device.name ?? "")
             } else {
-                DeviceDetailView(osName: "macOS", values: devices.macID.flatMap(devices.values))
+                DeviceDetailView(udid: devices.macID, osName: "macOS", values: devices.macID.flatMap(devices.values))
                     .navigationTitle(macName)
             }
         }
@@ -86,6 +89,7 @@ private struct DeviceRow: View {
 #Preview {
     MainWindowView()
         .environment(DeviceManager.preview(.success(.preview), withExternalDevices: true))
-        .frame(width: 900, height: 700)
+        .modelContainer(Store.makeContainer(inMemory: true))
+        .frame(width: 900, height: 760)
 }
 #endif

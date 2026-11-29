@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <style>
-  html, body { margin: 0; background: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #chart { position: relative; height: 100%; }
+  #probe { display: none; }
 </style>
 <script src="charts.js"></script>
 </head>
 <body>
+<div id="chart"><canvas></canvas></div>
+<span id="probe"></span>
 </body>
 </html>

@@ -61,8 +61,12 @@ struct PopoverView: View {
                 }
                 Button("メインウィンドウ", systemImage: "interface.window") {
                     openWindow(id: MainWindowView.id)
-                    // An accessory app is not activated by opening a window, so the window would stay behind.
+                    // An accessory app is not activated by opening a window, and the popover keeps the key focus,
+                    // so the window would stay inactive. It exists once this turn of the run loop is over.
                     NSApp.activate()
+                    DispatchQueue.main.async {
+                        NSApp.windows.first { $0.identifier?.rawValue == MainWindowView.id }?.makeKeyAndOrderFront(nil)
+                    }
                 }
             }
             .labelStyle(.iconOnly)

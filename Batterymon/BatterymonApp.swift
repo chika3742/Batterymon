@@ -33,8 +33,8 @@ import SwiftUI
             MainWindowView()
                 .environment(devices)
         }
-        // shortcut: a size to try until the charts are in (step 8), when it is decided.
-        .defaultSize(width: 900, height: 700)
+        // Tall enough for the current values and the chart without scrolling.
+        .defaultSize(width: 900, height: 760)
         // The app starts without a window or Dock icon.
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

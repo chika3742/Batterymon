@@ -3,6 +3,7 @@ import SwiftUI
 /// The detail area: the device's OS, a bar of its capacities, and its current values grouped by kind.
 /// A value that is not known is a dash. The charts go below the values.
 struct DeviceDetailView: View {
+    let udid: DeviceID?
     let osName: String
     let values: DeviceValues?
     @AppStorage(.maxCapacityDefinition) private var definition: MaxCapacityDefinition
@@ -31,6 +32,9 @@ struct DeviceDetailView: View {
                         "バッテリー電力", values?.batteryPower.map { Text("\((Decimal($0) / 1000).signedOneDecimal) W") })
                 }
                 .fixedSize()
+                if let udid {
+                    HistoryChart(udid: udid)
+                }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -73,7 +77,7 @@ struct DeviceDetailView: View {
 
 #if DEBUG
 #Preview {
-    DeviceDetailView(osName: "macOS", values: DeviceValues(.preview))
+    DeviceDetailView(udid: nil, osName: "macOS", values: DeviceValues(.preview))
         .frame(width: 640, height: 400)
 }
 #endif
