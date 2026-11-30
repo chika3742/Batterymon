@@ -9,6 +9,8 @@ lane :certificate do
   match(
     type: "developer_id",
     platform: "macos",
+    # Required by match even when it skips the profiles.
+    app_identifier: "net.chikach.batterymon",
     storage_mode: "git",
     git_url: "https://github.com/chika3742/ios-secrets.git",
     readonly: true,
