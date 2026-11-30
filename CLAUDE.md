@@ -20,6 +20,7 @@ Batterymon/            the app
 MobileDeviceConnector/ a framework holding every libimobiledevice call, with the C libraries linked into it
 BatterymonTests/       Swift Testing tests
 Charts/                the chart page: TypeScript and Chart.js, bundled by the build
+Fastlane/              fastlane, which the release workflow uses to install the signing certificate through match
 Modules/               the C module map for libimobiledevice
 Scripts/               build scripts and the pinned C library versions
 ```

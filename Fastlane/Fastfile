@@ -1,0 +1,17 @@
+# Run from the repository root with BUNDLE_GEMFILE=Fastlane/Gemfile bundle exec fastlane <lane>. fastlane looks for a
+# folder named "fastlane" and finds this one because the file system ignores case.
+skip_docs
+
+# Installs the Developer ID Application certificate from match's storage; on CI into a temporary keychain. Read-only,
+# so it never creates a certificate. The app needs no provisioning profile.
+lane :certificate do
+  setup_ci
+  match(
+    type: "developer_id",
+    platform: "macos",
+    storage_mode: "git",
+    git_url: "https://github.com/chika3742/ios-secrets.git",
+    readonly: true,
+    skip_provisioning_profiles: true
+  )
+end
