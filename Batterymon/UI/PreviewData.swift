@@ -29,20 +29,19 @@ extension DeviceManager {
         if let result { manager.handle("PREVIEW-MAC", result) }
         guard withExternalDevices else { return manager }
 
-        let online: [(DeviceID, DeviceKind, String, BatteryReading)] = [
+        let external: [(DeviceID, DeviceKind, String, BatteryReading)] = [
             ("PREVIEW-IPHONE", .iPhone, "iPhone", .previewIPhone),
             ("PREVIEW-IPAD", .iPad, "iPad", .previewIPad),
             ("PREVIEW-IPHONE-2", .iPhone, "iPhone (2)", .previewIPhone.aged(by: 7200)),
             ("PREVIEW-IPHONE-3", .iPhone, "iPhone (3)", .previewIPhone),
         ]
-        for (id, kind, name, reading) in online {
-            manager.setListed(id, true)
+        for (id, kind, name, reading) in external {
+            // iPhone (2) is offline since launch, so that its icon shows at once; its values are two hours old.
+            if id != "PREVIEW-IPHONE-2" { manager.setListed(id, true) }
             manager.addDevice(id, kind: kind, name: name)
             manager.handle(id, .success(reading))
         }
         manager.handle("PREVIEW-IPAD", .failure(FetchError(reason: .noResponse, code: "lockdown -7")))
-        // Gone offline after a fetch two hours ago.
-        manager.setListed("PREVIEW-IPHONE-2", false)
         // Deleted while connected: listed for re-adding.
         manager.delete("PREVIEW-IPHONE-3")
         return manager

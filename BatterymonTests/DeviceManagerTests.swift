@@ -79,6 +79,22 @@ struct DeviceManagerTests {
         #expect(values?.temperature == nil)
     }
 
+    @Test func theOfflineIconWaits10MinForEachSpellUnlessNotListedSinceLaunch() {
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
+        #expect(manager.showsOffline("PHONE", at: .now))
+        manager.setListed("PHONE", true)
+        #expect(!manager.showsOffline("PHONE", at: .now.addingTimeInterval(3600)))
+        for _ in 1...2 {
+            let before = Date.now
+            manager.setListed("PHONE", false)
+            let after = Date.now
+            #expect(!manager.showsOffline("PHONE", at: before.addingTimeInterval(599)))
+            #expect(manager.showsOffline("PHONE", at: after.addingTimeInterval(600)))
+            manager.setListed("PHONE", true)
+        }
+    }
+
     @Test func reloadNeedsAnOnlineDeviceLastReadAMinuteAgo() {
         let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
         let now = Date.now

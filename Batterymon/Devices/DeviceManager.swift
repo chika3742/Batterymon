@@ -18,6 +18,8 @@ import SwiftData
     private(set) var rows: [DeviceID: Device] = [:]
     /// What usbmuxd lists now, added or not. An iPhone or iPad is online while it is listed.
     private(set) var listed: Set<DeviceID> = []
+    /// When each iPhone or iPad last left the list; one not listed since launch has none.
+    private var unlistedAt: [DeviceID: Date] = [:]
     private(set) var blacklist: Set<DeviceID> = []
     /// The names of listed blacklisted devices, for re-adding them in Settings.
     private(set) var liveNames: [DeviceID: String] = [:]
@@ -114,6 +116,7 @@ import SwiftData
             listed.insert(id)
         } else {
             listed.remove(id)
+            unlistedAt[id] = .now
             statuses[id]?.warning = nil
             liveNames[id] = nil
         }
@@ -121,6 +124,14 @@ import SwiftData
 
     func isOnline(_ id: DeviceID) -> Bool {
         listed.contains(id)
+    }
+
+    /// Whether the offline icon shows: unlisted since launch, or for 10 min. usbmuxd drops a device on Wi-Fi for
+    /// short spells, which the icon does not follow.
+    func showsOffline(_ id: DeviceID, at now: Date) -> Bool {
+        guard !isOnline(id) else { return false }
+        guard let since = unlistedAt[id] else { return true }
+        return now.timeIntervalSince(since) >= 600
     }
 
     /// iPhones and iPads as the screens list them: online ones first, then offline ones, each sorted by name.
