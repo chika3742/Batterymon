@@ -1,5 +1,6 @@
 import Foundation
 import IOKit
+import MobileDeviceConnector
 import Testing
 @testable import Batterymon
 
@@ -36,6 +37,21 @@ struct FetchErrorTests {
         #expect(DeviceKind(deviceClass: "iPad") == .iPad)
         #expect(DeviceKind(deviceClass: "AppleTV") == nil)
         #expect(DeviceKind(deviceClass: "Watch") == nil)
+    }
+
+    @Test func connectorErrorsKeepTheirLibraryAndCode() {
+        #expect(FetchError(ConnectorError.usbmuxd(-2)) == .usbmuxd(-2))
+        #expect(FetchError(ConnectorError.idevice(-3)) == .idevice(-3))
+        #expect(FetchError(ConnectorError.lockdown(-21)) == FetchError(reason: .untrusted, code: "lockdown -21"))
+        #expect(FetchError(ConnectorError.diagnosticsRelay(-1)) == .diagnosticsRelay(-1))
+        #expect(FetchError(ConnectorError.missing("DeviceName")) == FetchError(reason: .failed, code: "DeviceName"))
+    }
+
+    @Test func otherDeviceClassesAreIgnored() {
+        #expect(IOSIdentity(.device(deviceClass: "iPad", name: "iPad")) == .device(kind: .iPad, name: "iPad"))
+        #expect(IOSIdentity(.device(deviceClass: "Watch", name: "Watch")) == .other)
+        #expect(IOSIdentity(.unpaired) == .unpaired)
+        #expect(IOSIdentity(.failed(.lockdown(-7))) == .failed(.lockdown(-7)))
     }
 
     @Test func versionOmitsATrailingZero() {

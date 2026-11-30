@@ -10,13 +10,14 @@
 
 ```
 Batterymon/            the app
-  Collectors/          reading the battery: the Mac through IOKit, iPhones and iPads through libimobiledevice
+  Collectors/          reading the battery: the Mac through IOKit, iPhones and iPads through MobileDeviceConnector
   Parsing/             IORegistry entries into a reading, shared by both collectors
   Refresh/             when each device is fetched
   Devices/             the device list and what the screens show
   History/             the daily history and its temperature summary
   Models/              SwiftData models and settings keys
   UI/                  MenuBar/, MainWindow/, Settings/ and shared views
+MobileDeviceConnector/ a framework holding every libimobiledevice call, with the C libraries linked into it
 BatterymonTests/       Swift Testing tests
 Charts/                the chart page: TypeScript and Chart.js, bundled by the build
 Modules/               the C module map for libimobiledevice
@@ -57,6 +58,7 @@ Scripts/               build scripts and the pinned C library versions
 ## Build and dependencies
 
 - Third-party code is pinned and built from source by the build; the LGPL libraries stay unmodified.
+- The C libraries are linked into MobileDeviceConnector only, never into the app target: in the app's own code they keep Xcode previews from launching.
 - When a bundled dependency is added or removed, update the license copying, the About panel credits and the README's license table with it.
 - Build scripts run under User Script Sandboxing: every file a script reads must be a declared input of its phase.
 - Charts: Swift computes and formats every value and text; the web page only draws.

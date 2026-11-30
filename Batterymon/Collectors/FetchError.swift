@@ -1,4 +1,5 @@
 import Foundation
+import MobileDeviceConnector
 
 /// A failed fetch. The warning icon's help text is the reason followed by the code, as in 取得できませんでした（CycleCount）.
 nonisolated struct FetchError: Error, Equatable {
@@ -51,5 +52,19 @@ nonisolated struct FetchError: Error, Equatable {
     /// A missing or mistyped key gives its path; data that is no dictionary at all gives "plist".
     static func decoding(_ error: any Error) -> FetchError {
         FetchError(reason: .failed, code: (error as? DecodingError)?.keyPath ?? "plist")
+    }
+}
+
+// In an extension, so that the memberwise initializer stays.
+nonisolated extension FetchError {
+    /// A failed call in MobileDeviceConnector; a missing value fails with its name.
+    init(_ error: ConnectorError) {
+        self = switch error {
+        case .usbmuxd(let result): .usbmuxd(result)
+        case .idevice(let result): .idevice(result)
+        case .lockdown(let result): .lockdown(result)
+        case .diagnosticsRelay(let result): .diagnosticsRelay(result)
+        case .missing(let name): FetchError(reason: .failed, code: name)
+        }
     }
 }

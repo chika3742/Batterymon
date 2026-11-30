@@ -1,4 +1,5 @@
 import AppKit
+import MobileDeviceConnector
 
 /// Owns the schedulers and feeds them the app's state: whether Batterymon is the frontmost app, whether the main
 /// window is open and not minimized, and wake from sleep. It also turns usbmuxd's events into the online list and
