@@ -23,8 +23,11 @@ struct MainWindowView: View {
                     Divider()
                 }
                 ForEach(devices.externalDevices) { device in
-                    DeviceRow(icon: device.kind == .iPad ? "ipad" : "iphone", name: device.name ?? "", udid: device.udid)
-                        .tag(device.udid)
+                    // Works around a macOS Xcode Previews crash with a custom row
+                    // directly in a List's ForEach: https://developer.apple.com/forums/thread/803429
+                    ZStack {
+                        DeviceRow(icon: device.kind == .iPad ? "ipad" : "iphone", name: device.name ?? "", udid: device.udid)
+                    }.tag(device.udid)
                         .contextMenu {
                             Button("削除…") { deleting = device }
                         }
