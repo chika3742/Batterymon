@@ -6,6 +6,7 @@ import SwiftUI
     static let isHostingTestsOrPreviews = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         || ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
 
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     private let container = Store.makeContainer(inMemory: isHostingTestsOrPreviews)
     private let devices: DeviceManager
 
@@ -53,5 +54,13 @@ import SwiftUI
                 .environment(devices)
         }
         .modelContainer(container)
+    }
+}
+
+/// Keeps the app running with no window open. SwiftUI quits an app whose only window scene is a Window when its
+/// last window closes, and the menu bar item's window counts as one.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
     }
 }
