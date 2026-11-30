@@ -134,12 +134,9 @@ import SwiftData
         return now.timeIntervalSince(since) >= 600
     }
 
-    /// iPhones and iPads as the screens list them: online ones first, then offline ones, each sorted by name.
+    /// iPhones and iPads as the screens list them: in the order they were added.
     var externalDevices: [Device] {
-        rows.values.filter { $0.kind != .mac }.sorted { a, b in
-            if isOnline(a.udid) != isOnline(b.udid) { return isOnline(a.udid) }
-            return (a.name ?? "").localizedStandardCompare(b.name ?? "") == .orderedAscending
-        }
+        rows.values.filter { $0.kind != .mac }.sorted { $0.addedAt < $1.addedAt }
     }
 
     /// The values to show: the last reading or, for a device not read since launch, its latest history record.

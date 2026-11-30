@@ -79,6 +79,17 @@ struct DeviceManagerTests {
         #expect(values?.temperature == nil)
     }
 
+    @Test func iPhonesAndIPadsAreInTheOrderTheyWereAdded() {
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        manager.addMac(mac)
+        manager.addDevice("B", kind: .iPhone, name: "Z iPhone")
+        manager.addDevice("A", kind: .iPad, name: "A iPad")
+        manager.setListed("A", true)  // neither the name nor being online moves it ahead
+        #expect(manager.externalDevices.map(\.udid) == ["B", "A"])
+        // The next launch reads the same order from the store.
+        #expect(DeviceManager(context: ModelContext(container), dayTimeZone: tokyo).externalDevices.map(\.udid) == ["B", "A"])
+    }
+
     @Test func theOfflineIconWaits10MinForEachSpellUnlessNotListedSinceLaunch() {
         let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
         manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")
