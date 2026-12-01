@@ -21,6 +21,7 @@ MobileDeviceConnector/ a framework holding every libimobiledevice call, with the
 BatterymonTests/       Swift Testing tests
 Charts/                the chart page: TypeScript and Chart.js, bundled by the build
 Fastlane/              fastlane, which the release workflow uses to install the signing certificate through match
+LaunchAgents/          the login agent's launchd property list, copied into the app by the build
 Modules/               the C module map for libimobiledevice
 Scripts/               build scripts and the pinned C library versions
 ```

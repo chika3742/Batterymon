@@ -102,6 +102,23 @@
             "",
           ],
         }, {
+          "kind": "script",
+          "name": "Copy Launch Agent",
+          "input-paths": [
+            "$(SRCROOT)/LaunchAgents/net.chikach.batterymon.login.plist",
+          ],
+          "output-paths": [
+            "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchAgents/net.chikach.batterymon.login.plist",
+          ],
+          "shell": "/bin/sh",
+          "script": [
+            "# SMAppService.agent finds the property list only in Contents/Library/LaunchAgents.",
+            "set -eu",
+            "mkdir -p \"$(dirname \"$SCRIPT_OUTPUT_FILE_0\")\"",
+            "cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"",
+            "",
+          ],
+        }, {
           "kind": "copy",
           "name": "Embed Frameworks",
           "bundle-base-path": "frameworks-directory",
@@ -126,7 +143,6 @@
         "ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY": "NO",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
-        "INFOPLIST_KEY_LSUIElement": "YES",
         "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Wi-Fi でつないだ iPhone / iPad のバッテリー情報を読み取るために使います。",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "@executable_path/../Frameworks",

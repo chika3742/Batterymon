@@ -55,7 +55,7 @@ struct MainWindowView: View {
         }
         .onAppear(perform: selectTheMacIfGone)
         .onChange(of: devices.rows.count, selectTheMacIfGone)
-        // LSUIElement starts the app without a Dock icon; it is shown only while this window exists.
+        // The Dock icon is shown only while this window exists.
         .onAppear {
             NSApp.setActivationPolicy(.regular)
             RefreshController.shared.mainWindowChanged(visible: true)
@@ -68,6 +68,16 @@ struct MainWindowView: View {
 
     private func selectTheMacIfGone() {
         if selection.map({ devices.rows[$0] == nil }) ?? true { selection = devices.macID }
+    }
+
+    /// Opens the window in front and key. An accessory app is not activated by opening a window, and the popover keeps
+    /// the key focus, so the window would stay inactive. The window exists once this turn of the run loop is over.
+    static func open(with openWindow: OpenWindowAction) {
+        openWindow(id: id)
+        NSApp.activate()
+        DispatchQueue.main.async {
+            NSApp.windows.first { $0.identifier?.rawValue == id }?.makeKeyAndOrderFront(nil)
+        }
     }
 }
 

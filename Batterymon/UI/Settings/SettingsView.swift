@@ -3,11 +3,15 @@ import ServiceManagement
 import SwiftUI
 
 /// The max capacity definition, launch at login, and re-adding deleted devices that are connected. Launch at login
-/// is not stored: the login item's status is the only source.
+/// is not stored: the login agent's status is the only source.
 struct SettingsView: View {
+    /// An agent rather than the app as a login item: it tells the app that it was launched at login before the app
+    /// starts, so that the app can stay out of the Dock.
+    private static let loginAgent = SMAppService.agent(plistName: "net.chikach.batterymon.login.plist")
+
     @Environment(DeviceManager.self) private var devices
     @AppStorage(.maxCapacityDefinition) private var definition: MaxCapacityDefinition
-    @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchesAtLogin = loginAgent.status == .enabled
 
     var body: some View {
         // Grouped like System Settings.
@@ -40,12 +44,12 @@ struct SettingsView: View {
 
     private func setLaunchAtLogin(_ on: Bool) {
         do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            if on { try Self.loginAgent.register() } else { try Self.loginAgent.unregister() }
         } catch {
             let error = error as NSError
             Logger.settings.error("SMAppService.\(on ? "register" : "unregister", privacy: .public) failed: \(error.domain, privacy: .public) \(error.code, privacy: .public)")
         }
-        launchesAtLogin = SMAppService.mainApp.status == .enabled
+        launchesAtLogin = Self.loginAgent.status == .enabled
     }
 }
 
