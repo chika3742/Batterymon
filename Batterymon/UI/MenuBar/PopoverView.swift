@@ -22,7 +22,7 @@ struct PopoverView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Batterymon")
-                    .font(.headline)
+                    .font(.title3)
                 Spacer()
                 Button("再読み込み", systemImage: "arrow.clockwise") { RefreshController.shared.reload() }
                     .labelStyle(.iconOnly)
