@@ -106,6 +106,6 @@ private struct DeviceRow: View {
     MainWindowView()
         .environment(DeviceManager.preview(.success(.preview), withExternalDevices: true))
         .modelContainer(Store.makeContainer(inMemory: true))
-        .frame(width: 900, height: 760)
+        .frame(width: 900, height: 680)
 }
 #endif

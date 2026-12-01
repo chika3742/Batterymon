@@ -59,7 +59,7 @@ import SwiftUI
                 .environment(devices)
         }
         // Tall enough for the current values and the chart without scrolling.
-        .defaultSize(width: 900, height: 760)
+        .defaultSize(width: 900, height: 680)
         // Opened by the app delegate instead, which knows whether the app was launched at login.
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
