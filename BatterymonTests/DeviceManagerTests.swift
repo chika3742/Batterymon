@@ -90,6 +90,26 @@ struct DeviceManagerTests {
         #expect(DeviceManager(context: ModelContext(container), dayTimeZone: tokyo).externalDevices.map(\.udid) == ["B", "A"])
     }
 
+    @Test func iPhonesAndIPadsKeepTheOrderTheyAreMovedTo() throws {
+        // Rows from before the order was kept all have position 0.
+        let context = ModelContext(container)
+        context.insert(Device(udid: "B", kind: .iPhone, name: "B", addedAt: Date(timeIntervalSince1970: 2)))
+        context.insert(Device(udid: "A", kind: .iPad, name: "A", addedAt: Date(timeIntervalSince1970: 1)))
+        try context.save()
+        let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
+        #expect(manager.externalDevices.map(\.udid) == ["A", "B"])
+        manager.addDevice("C", kind: .iPhone, name: "C")
+        #expect(manager.externalDevices.map(\.udid) == ["A", "B", "C"])
+        manager.moveDevices(from: [0], to: 3)  // down: onMove counts the destination before the removal
+        #expect(manager.externalDevices.map(\.udid) == ["B", "C", "A"])
+        manager.moveDevices(from: [2], to: 1)  // up
+        #expect(manager.externalDevices.map(\.udid) == ["B", "A", "C"])
+        manager.addDevice("D", kind: .iPad, name: "D")
+        #expect(manager.externalDevices.map(\.udid) == ["B", "A", "C", "D"])
+        // The next launch reads the same order from the store.
+        #expect(DeviceManager(context: ModelContext(container), dayTimeZone: tokyo).externalDevices.map(\.udid) == ["B", "A", "C", "D"])
+    }
+
     @Test func theOfflineIconWaits10MinForEachSpellUnlessNotListedSinceLaunch() {
         let manager = DeviceManager(context: ModelContext(container), dayTimeZone: tokyo)
         manager.addDevice("PHONE", kind: .iPhone, name: "iPhone")

@@ -19,6 +19,8 @@ enum DeviceKind: String, Codable {
     var kind: DeviceKind
     var name: String?                     // nil for the Mac, whose name is read live
     var addedAt: Date
+    /// An iPhone's or iPad's place in the lists. Rows from before it existed have 0 and fall back to addedAt.
+    var position = 0
     @Relationship(deleteRule: .cascade, inverse: \HistoryRecord.device)
     var history: [HistoryRecord] = []
     @Relationship(deleteRule: .cascade, inverse: \TemperatureSample.device)

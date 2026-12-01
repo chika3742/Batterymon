@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import os
 import SwiftData
+import SwiftUI  // MutableCollection.move(fromOffsets:toOffset:)
 
 /// The device list and what the screens show for each device. The rows and the blacklist live in SwiftData; which
 /// devices usbmuxd lists, the last successful reading and the warning since the last failed fetch are kept in memory.
@@ -63,6 +64,7 @@ import SwiftData
         guard !blacklist.contains(id) else { return }
         guard rows[id] == nil else { return rename(id, name) }
         let row = Device(udid: id, kind: kind, name: name, addedAt: .now)
+        row.position = (externalDevices.last?.position ?? -1) + 1
         context.insert(row)
         if save("Adding a device") { rows[id] = row }
     }
@@ -134,9 +136,17 @@ import SwiftData
         return now.timeIntervalSince(since) >= 600
     }
 
-    /// iPhones and iPads as the screens list them: in the order they were added.
+    /// iPhones and iPads as the screens list them: in the order set in the sidebar, a new one last.
     var externalDevices: [Device] {
-        rows.values.filter { $0.kind != .mac }.sorted { $0.addedAt < $1.addedAt }
+        rows.values.filter { $0.kind != .mac }.sorted { ($0.position, $0.addedAt) < ($1.position, $1.addedAt) }
+    }
+
+    /// Moves iPhones and iPads as the sidebar's onMove reports it.
+    func moveDevices(from source: IndexSet, to destination: Int) {
+        var devices = externalDevices
+        devices.move(fromOffsets: source, toOffset: destination)
+        for (position, device) in devices.enumerated() { device.position = position }
+        save("Moving a device")
     }
 
     /// The values to show: the last reading or, for a device not read since launch, its latest history record.

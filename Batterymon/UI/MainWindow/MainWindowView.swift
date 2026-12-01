@@ -32,6 +32,7 @@ struct MainWindowView: View {
                             Button("削除…") { deleting = device }
                         }
                 }
+                .onMove(perform: devices.moveDevices)
             }
             // Wide enough for a name such as "iPhone (2)" with its icons and level.
             .navigationSplitViewColumnWidth(min: 150, ideal: 220)
