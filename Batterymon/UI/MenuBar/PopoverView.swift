@@ -5,6 +5,7 @@ import SwiftUI
 struct PopoverView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.dismiss) private var dismiss
     @Environment(DeviceManager.self) private var devices
     @State private var topRowHeight = 0.0
     @State private var cardsHeight = 0.0
@@ -55,11 +56,14 @@ struct PopoverView: View {
             HStack {
                 Button("終了") { NSApp.terminate(nil) }
                 Spacer()
+                // Closed first: once the other window opens, it is the one that a close would reach.
                 Button("設定", systemImage: "gearshape") {
+                    dismiss()
                     openSettings()
                     NSApp.activate()
                 }
                 Button("メインウィンドウ", systemImage: "interface.window") {
+                    dismiss()
                     MainWindowView.open(with: openWindow)
                 }
             }
